@@ -1,0 +1,15 @@
+{
+  "name": "MythosLab",
+  "short_name": "MythosLab",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0f0c13",
+  "theme_color": "#0f0c13",
+  "icons": [
+    {
+      "src": "https://phosphoricons.com/assets/regular/feather.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
