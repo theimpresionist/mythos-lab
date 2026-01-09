@@ -5,7 +5,7 @@
 A storytelling platform where ideas are tested, narratives are refined, and meaning is deliberately constructed. Designed as a creative laboratory, MythosLab empowers writers, journalists, educators, and thinkers to experiment with storytelling, perspective, and cause-and-effect—transforming raw concepts into coherent, impactful narratives.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![GitHub Pages](https://img.shields.io/badge/demo-live-success)](https://YOUR_USERNAME.github.io/mythos-lab/)
+[![GitHub Pages](https://img.shields.io/badge/demo-live-success)](https://theimpresionist.github.io/mythos-lab/)
 
 ---
 
@@ -42,13 +42,13 @@ A storytelling platform where ideas are tested, narratives are refined, and mean
 
 ### Option 1: Use Online (Recommended)
 
-Visit the live demo: **[MythosLab Demo](https://YOUR_USERNAME.github.io/mythos-lab/)**
+Visit the live demo: **[MythosLab Demo](https://theimpresionist.github.io/mythos-lab/)**
 
 ### Option 2: Run Locally
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/mythos-lab.git
+   git clone https://github.com/theimpresionist/mythos-lab.git
    cd mythos-lab
    ```
 
@@ -173,7 +173,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Bambang Hutagalung**
 
-- GitHub: [@YOUR_USERNAME](https://github.com/YOUR_USERNAME)
+- GitHub: [@theimpresionist](https://github.com/theimpresionist)
 
 ---
 
@@ -215,7 +215,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 If you encounter any issues or have questions:
 
-1. Check the [Issues](https://github.com/YOUR_USERNAME/mythos-lab/issues) page
+1. Check the [Issues](https://github.com/theimpresionist/mythos-lab/issues) page
 2. Create a new issue if needed
 3. Provide detailed information about the problem
 
@@ -225,6 +225,6 @@ If you encounter any issues or have questions:
 
 **Made with ❤️ for storytellers**
 
-[⭐ Star this repo](https://github.com/YOUR_USERNAME/mythos-lab) if you find it useful!
+[⭐ Star this repo](https://github.com/theimpresionist/mythos-lab) if you find it useful!
 
 </div>

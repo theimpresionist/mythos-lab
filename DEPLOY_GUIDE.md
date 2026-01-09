@@ -102,7 +102,7 @@ git commit -m "Initial commit: MythosLab storytelling platform"
 
 ```powershell
 # Add remote repository
-git remote add origin https://github.com/YOUR_USERNAME/mythos-lab.git
+git remote add origin https://github.com/theimpresionist/mythos-lab.git
 
 # Rename branch to main
 git branch -M main
@@ -121,7 +121,7 @@ When prompted:
 
 ### Option A: Manual Setup (Simple)
 
-1. Go to your repository: `https://github.com/YOUR_USERNAME/mythos-lab`
+1. Go to your repository: `https://github.com/theimpresionist/mythos-lab`
 2. Click the **Settings** tab
 3. In the left sidebar, click **Pages**
 4. Under **Source**:
@@ -129,7 +129,7 @@ When prompted:
    - **Folder**: Select `/ (root)`
 5. Click **Save**
 6. Wait 2-3 minutes
-7. Your site will be live at: `https://YOUR_USERNAME.github.io/mythos-lab/`
+7. Your site will be live at: `https://theimpresionist.github.io/mythos-lab/`
 
 ### Option B: Automatic (GitHub Actions)
 
@@ -150,8 +150,8 @@ Your MythosLab app is now on GitHub!
 
 ### What You Can Do Now:
 
-✅ **View your code**: `https://github.com/YOUR_USERNAME/mythos-lab`
-✅ **Access live app**: `https://YOUR_USERNAME.github.io/mythos-lab/` (after Pages is enabled)
+✅ **View your code**: `https://github.com/theimpresionist/mythos-lab`
+✅ **Access live app**: `https://theimpresionist.github.io/mythos-lab/` (after Pages is enabled)
 ✅ **Share with others**: Send them the GitHub Pages link
 ✅ **Continue development**: Make changes and push updates
 
