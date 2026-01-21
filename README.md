@@ -4,8 +4,7 @@
 
 A storytelling platform where ideas are tested, narratives are refined, and meaning is deliberately constructed. Designed as a creative laboratory, MythosLab empowers writers, journalists, educators, and thinkers to experiment with storytelling, perspective, and cause-and-effect—transforming raw concepts into coherent, impactful narratives.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![GitHub Pages](https://img.shields.io/badge/demo-live-success)](https://theimpresionist.github.io/mythos-lab/)
+
 
 ---
 
@@ -177,15 +176,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-## 🙏 Acknowledgments
-
-- Inspired by tools like Scrivener and Notion
-- Built with passion for storytellers everywhere
-- Icons by [Phosphor Icons](https://phosphoricons.com/)
-- Fonts from [Google Fonts](https://fonts.google.com/)
-
----
-
 ## 📊 Project Status
 
 ✅ **Fully Functional** - All core features working
@@ -211,20 +201,3 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-## 📞 Support
-
-If you encounter any issues or have questions:
-
-1. Check the [Issues](https://github.com/theimpresionist/mythos-lab/issues) page
-2. Create a new issue if needed
-3. Provide detailed information about the problem
-
----
-
-<div align="center">
-
-**Made with ❤️ for storytellers**
-
-[⭐ Star this repo](https://github.com/theimpresionist/mythos-lab) if you find it useful!
-
-</div>
