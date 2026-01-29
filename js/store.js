@@ -29,9 +29,34 @@ const defaultState = {
     timeline: [
         { id: 'evt-1', title: 'The Meteor Fall', date: 'Year 305', description: 'The event that started it all.' }
     ],
-    currentView: 'corkboard', // 'corkboard' | 'editor' | 'timeline' | 'characters' | 'settings'
+    currentView: 'corkboard', // 'corkboard' | 'editor' | 'timeline' | 'characters' | 'settings' | 'experiments'
     activeSceneId: null,
-    activeCharacterId: null
+    activeCharacterId: null,
+    
+    // Experimentation System
+    experiments: {
+        activeVariationId: 'original', // Currently active variation
+        variations: {
+            'original': {
+                id: 'original',
+                name: 'Original Version',
+                description: 'The base version of your story',
+                type: 'original',
+                createdAt: Date.now(),
+                lastModified: Date.now(),
+                scenes: null, // null means use main scenes array
+                characters: null, // null means use main characters array
+                timeline: null, // null means use main timeline array
+                metadata: {
+                    perspective: 'mixed', // 'first', 'third', 'mixed'
+                    voice: 'neutral', // 'formal', 'casual', 'poetic', 'neutral'
+                    structure: 'linear' // 'linear', 'nonlinear', 'circular'
+                }
+            }
+        },
+        history: [], // Track experiment creation and switches
+        comparisons: [] // Store comparison sessions
+    }
 };
 
 
@@ -104,17 +129,32 @@ class Store {
             content: '',
             lastModified: Date.now()
         };
-        this.state.scenes.unshift(newScene); // Add to top
+        
+        const activeVariation = this.getActiveVariation();
+        if (activeVariation.scenes) {
+            activeVariation.scenes.unshift(newScene);
+        } else {
+            this.state.scenes.unshift(newScene);
+        }
+        
         this.state.activeSceneId = newScene.id;
         this.state.currentView = 'editor'; // Go straight to edit
         this.notify();
     }
 
     updateScene(id, updates) {
-        const scene = this.state.scenes.find(s => s.id === id);
+        const activeScenes = this.getActiveScenes();
+        const scene = activeScenes.find(s => s.id === id);
         if (scene) {
             Object.assign(scene, updates);
             scene.lastModified = Date.now();
+            
+            // Update the variation if we're not in original
+            const activeVariation = this.getActiveVariation();
+            if (activeVariation.id !== 'original') {
+                activeVariation.lastModified = Date.now();
+            }
+            
             this.notify();
         }
     }
@@ -221,6 +261,129 @@ class Store {
             this.state.activeSceneId = sceneId;
         }
         this.notify();
+    }
+
+    /** Experimentation Actions **/
+
+    createVariation(name, description, type = 'experiment', baseVariationId = null) {
+        const baseId = baseVariationId || this.state.experiments.activeVariationId;
+        const baseVariation = this.state.experiments.variations[baseId];
+        
+        const newVariation = {
+            id: 'var-' + Date.now(),
+            name: name || 'New Experiment',
+            description: description || 'Experimental variation',
+            type: type,
+            createdAt: Date.now(),
+            lastModified: Date.now(),
+            scenes: baseVariation.scenes ? JSON.parse(JSON.stringify(baseVariation.scenes)) : JSON.parse(JSON.stringify(this.state.scenes)),
+            characters: baseVariation.characters ? JSON.parse(JSON.stringify(baseVariation.characters)) : JSON.parse(JSON.stringify(this.state.characters)),
+            timeline: baseVariation.timeline ? JSON.parse(JSON.stringify(baseVariation.timeline)) : JSON.parse(JSON.stringify(this.state.timeline)),
+            metadata: {
+                perspective: baseVariation.metadata.perspective,
+                voice: baseVariation.metadata.voice,
+                structure: baseVariation.metadata.structure
+            }
+        };
+
+        this.state.experiments.variations[newVariation.id] = newVariation;
+        this.state.experiments.history.push({
+            action: 'create',
+            variationId: newVariation.id,
+            timestamp: Date.now(),
+            description: `Created variation: ${name}`
+        });
+
+        this.notify();
+        return newVariation.id;
+    }
+
+    switchToVariation(variationId) {
+        if (!this.state.experiments.variations[variationId]) return false;
+
+        this.state.experiments.activeVariationId = variationId;
+        this.state.experiments.history.push({
+            action: 'switch',
+            variationId: variationId,
+            timestamp: Date.now(),
+            description: `Switched to: ${this.state.experiments.variations[variationId].name}`
+        });
+
+        this.notify();
+        return true;
+    }
+
+    updateVariationMetadata(variationId, metadata) {
+        const variation = this.state.experiments.variations[variationId];
+        if (variation) {
+            variation.metadata = { ...variation.metadata, ...metadata };
+            variation.lastModified = Date.now();
+            this.notify();
+        }
+    }
+
+    deleteVariation(variationId) {
+        if (variationId === 'original') return false; // Can't delete original
+        if (!this.state.experiments.variations[variationId]) return false;
+
+        delete this.state.experiments.variations[variationId];
+        
+        // Switch to original if we deleted the active variation
+        if (this.state.experiments.activeVariationId === variationId) {
+            this.state.experiments.activeVariationId = 'original';
+        }
+
+        this.state.experiments.history.push({
+            action: 'delete',
+            variationId: variationId,
+            timestamp: Date.now(),
+            description: `Deleted variation: ${variationId}`
+        });
+
+        this.notify();
+        return true;
+    }
+
+    getActiveVariation() {
+        return this.state.experiments.variations[this.state.experiments.activeVariationId];
+    }
+
+    getActiveScenes() {
+        const activeVariation = this.getActiveVariation();
+        return activeVariation.scenes || this.state.scenes;
+    }
+
+    getActiveCharacters() {
+        const activeVariation = this.getActiveVariation();
+        return activeVariation.characters || this.state.characters;
+    }
+
+    getActiveTimeline() {
+        const activeVariation = this.getActiveVariation();
+        return activeVariation.timeline || this.state.timeline;
+    }
+
+    updateVariationScenes(variationId, scenes) {
+        const variation = this.state.experiments.variations[variationId];
+        if (variation) {
+            variation.scenes = JSON.parse(JSON.stringify(scenes));
+            variation.lastModified = Date.now();
+            this.notify();
+        }
+    }
+
+    createComparison(variationIds, name = null) {
+        const comparison = {
+            id: 'comp-' + Date.now(),
+            name: name || `Comparison ${this.state.experiments.comparisons.length + 1}`,
+            variationIds: variationIds,
+            createdAt: Date.now(),
+            notes: ''
+        };
+
+        this.state.experiments.comparisons.push(comparison);
+        this.notify();
+        return comparison.id;
     }
 }
 

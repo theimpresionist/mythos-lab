@@ -201,6 +201,73 @@ function init() {
                 'WARNING: This will delete ALL your stories and characters. Are you sure?',
                 () => store.nukeData()
             );
+        },
+
+        // Experimentation Functions
+        showCreateVariationModal: () => {
+            const modalHTML = Components.CreateVariationModal();
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        },
+
+        hideModal: () => {
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) modal.remove();
+        },
+
+        createVariationFromForm: (event) => {
+            event.preventDefault();
+            const name = document.getElementById('variation-name').value;
+            const description = document.getElementById('variation-description').value;
+            const type = document.getElementById('variation-type').value;
+            
+            const variationId = store.createVariation(name, description, type);
+            window.Mythos.hideModal();
+            
+            // Switch to the new variation
+            store.switchToVariation(variationId);
+        },
+
+        switchToVariation: (variationId) => {
+            store.switchToVariation(variationId);
+        },
+
+        editVariationMetadata: (variationId) => {
+            const variation = store.state.experiments.variations[variationId];
+            if (!variation) return;
+
+            const newName = prompt('Variation Name:', variation.name);
+            if (newName && newName !== variation.name) {
+                variation.name = newName;
+                variation.lastModified = Date.now();
+                store.notify();
+            }
+        },
+
+        deleteVariation: (variationId) => {
+            const variation = store.state.experiments.variations[variationId];
+            if (!variation) return;
+
+            showConfirmModal(
+                'Delete Experiment',
+                `Are you sure you want to delete "${variation.name}"? This cannot be undone.`,
+                () => store.deleteVariation(variationId)
+            );
+        },
+
+        showStructureExperiment: () => {
+            alert('Structure Experiment tool coming soon! This will allow you to rearrange scenes and experiment with different narrative structures.');
+        },
+
+        showPerspectiveExperiment: () => {
+            alert('Perspective Experiment tool coming soon! This will allow you to rewrite scenes from different character viewpoints.');
+        },
+
+        showVoiceExperiment: () => {
+            alert('Voice Experiment tool coming soon! This will allow you to experiment with different narrative voices and styles.');
+        },
+
+        showComparisonTool: () => {
+            alert('Comparison tool coming soon! This will allow you to compare different variations side-by-side.');
         }
     };
 
@@ -290,7 +357,8 @@ function render(state) {
     // 2. Update Context Header (if element exists)
     if (elements.contextLabel) {
         if (state.currentView === 'editor') {
-            const activeScene = state.scenes.find(s => s.id === state.activeSceneId);
+            const activeScenes = store.getActiveScenes();
+            const activeScene = activeScenes.find(s => s.id === state.activeSceneId);
             elements.contextLabel.textContent = activeScene ? activeScene.title : 'Editor';
         } else {
             elements.contextLabel.textContent = state.currentView.charAt(0).toUpperCase() + state.currentView.slice(1);
@@ -319,19 +387,27 @@ function render(state) {
 
     let viewHTML = '';
 
+    // Get active variation data
+    const activeScenes = store.getActiveScenes();
+    const activeCharacters = store.getActiveCharacters();
+    const activeTimeline = store.getActiveTimeline();
+
     switch (state.currentView) {
         case 'corkboard':
-            viewHTML = Components.Corkboard(state.scenes);
+            viewHTML = Components.Corkboard(activeScenes);
             break;
         case 'editor':
-            const scene = state.scenes.find(s => s.id === state.activeSceneId);
+            const scene = activeScenes.find(s => s.id === state.activeSceneId);
             viewHTML = Components.Editor(scene);
             break;
         case 'timeline':
-            viewHTML = Components.Timeline(state.timeline);
+            viewHTML = Components.Timeline(activeTimeline);
             break;
         case 'characters':
-            viewHTML = Components.Characters(state.characters);
+            viewHTML = Components.Characters(activeCharacters);
+            break;
+        case 'experiments':
+            viewHTML = Components.Experiments(state);
             break;
         case 'settings':
             viewHTML = Components.Settings();
