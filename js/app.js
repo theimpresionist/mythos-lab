@@ -201,6 +201,60 @@ function init() {
                 'WARNING: This will delete ALL your stories and characters. Are you sure?',
                 () => store.nukeData()
             );
+        },
+
+        // --- Workflow Agent Actions ---
+        
+        setWorkflowTemplate: (templateId) => {
+            store.setWorkflowTemplate(templateId);
+        },
+        
+        setWorkflowPhase: (phaseId) => {
+            store.setWorkflowPhase(phaseId);
+        },
+        
+        toggleWorkflowStep: (stepKey) => {
+            const isCompleted = store.state.workflow.completedSteps.includes(stepKey);
+            if (isCompleted) {
+                store.uncompleteWorkflowStep(stepKey);
+            } else {
+                store.completeWorkflowStep(stepKey);
+            }
+        },
+        
+        updateStepNote: (stepKey, note) => {
+            if (note.trim()) {
+                store.addWorkflowNote(stepKey, note);
+            } else {
+                store.removeWorkflowNote(stepKey);
+            }
+        },
+        
+        toggleStepGuidance: (stepKey) => {
+            const guidanceEl = document.getElementById(`guidance-${stepKey}`);
+            if (guidanceEl) {
+                const isVisible = guidanceEl.style.display !== 'none';
+                guidanceEl.style.display = isVisible ? 'none' : 'block';
+            }
+        },
+        
+        showGuidanceTab: (stepKey, tabName) => {
+            const guidanceEl = document.getElementById(`guidance-${stepKey}`);
+            if (!guidanceEl) return;
+            
+            // Update tab buttons
+            const tabs = guidanceEl.querySelectorAll('.guidance-tab');
+            tabs.forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.tab === tabName);
+            });
+            
+            // Update panels
+            const panels = guidanceEl.querySelectorAll('.guidance-panel');
+            panels.forEach(panel => {
+                const isActive = panel.dataset.panel === tabName;
+                panel.style.display = isActive ? 'block' : 'none';
+                panel.classList.toggle('active', isActive);
+            });
         }
     };
 
@@ -338,6 +392,9 @@ function render(state) {
             break;
         case 'about':
             viewHTML = Components.About();
+            break;
+        case 'workflow':
+            viewHTML = Components.WorkflowAgent(state.workflow);
             break;
         default:
             viewHTML = '<p>Unknown View</p>';

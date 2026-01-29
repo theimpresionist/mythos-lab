@@ -249,5 +249,197 @@ window.MythosComponents = {
                 </div>
             </div>
         </div>
-    `
+    `,
+
+    WorkflowAgent: (workflowState) => {
+        if (!window.WorkflowTemplates || !window.GuidanceSystem) {
+            return '<div class="error">Workflow system not loaded</div>';
+        }
+
+        const template = window.WorkflowTemplates.getTemplate(workflowState.selectedTemplate);
+        if (!template) {
+            return '<div class="error">Template not found</div>';
+        }
+
+        const progress = window.WorkflowTemplates.calculateProgress(workflowState.selectedTemplate, workflowState.completedSteps);
+        const nextStep = window.WorkflowTemplates.getNextStep(workflowState.selectedTemplate, workflowState.completedSteps);
+        const currentPhase = template.phases.find(p => p.id === workflowState.currentPhase);
+
+        return `
+            <div class="workflow-container">
+                <!-- Header with Progress -->
+                <div class="workflow-header glass-panel" style="margin-bottom: 2rem; padding: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2 style="margin: 0; color: var(--accent-main);">
+                            <i class="ph ph-path"></i> Workflow Agent
+                        </h2>
+                        <div class="template-selector">
+                            <select onchange="window.Mythos.setWorkflowTemplate(this.value)" style="background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.5rem; color: var(--text-main);">
+                                ${window.WorkflowTemplates.getAllTemplates().map(t => 
+                                    `<option value="${t.id}" ${t.id === workflowState.selectedTemplate ? 'selected' : ''}>${t.name}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress-container" style="margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <span style="font-size: 0.9rem; color: var(--text-muted);">Overall Progress</span>
+                            <span style="font-size: 0.9rem; font-weight: 600; color: var(--accent-main);">${progress}%</span>
+                        </div>
+                        <div class="progress-bar" style="width: 100%; height: 8px; background: var(--bg-subtle); border-radius: 4px; overflow: hidden;">
+                            <div class="progress-fill" style="width: ${progress}%; height: 100%; background: linear-gradient(90deg, var(--accent-main), var(--accent-glow)); transition: width 0.3s ease;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Template Info -->
+                    <div class="template-info" style="padding: 1rem; background: var(--bg-subtle); border-radius: var(--radius-md); border-left: 4px solid var(--accent-main);">
+                        <h4 style="margin: 0 0 0.5rem 0; color: var(--text-main);">${template.name}</h4>
+                        <p style="margin: 0 0 0.5rem 0; color: var(--text-muted); font-size: 0.9rem;">${template.description}</p>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">
+                            <strong>Best for:</strong> ${template.bestFor}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase Navigation -->
+                <div class="phase-navigation glass-panel" style="margin-bottom: 2rem; padding: 1rem;">
+                    <div class="phase-tabs" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        ${template.phases.map(phase => {
+                            const phaseSteps = phase.steps.map(step => `${phase.id}.${step.id}`);
+                            const completedInPhase = phaseSteps.filter(stepKey => workflowState.completedSteps.includes(stepKey)).length;
+                            const totalInPhase = phaseSteps.length;
+                            const phaseProgress = totalInPhase > 0 ? Math.round((completedInPhase / totalInPhase) * 100) : 0;
+                            const isActive = phase.id === workflowState.currentPhase;
+                            
+                            return `
+                                <button class="phase-tab ${isActive ? 'active' : ''}" 
+                                        onclick="window.Mythos.setWorkflowPhase('${phase.id}')"
+                                        style="flex: 1; min-width: 120px; padding: 0.75rem; border: 1px solid ${isActive ? 'var(--accent-main)' : 'var(--border-subtle)'}; 
+                                               background: ${isActive ? 'var(--accent-main)' : 'var(--bg-panel)'}; 
+                                               color: ${isActive ? 'white' : 'var(--text-main)'}; border-radius: var(--radius-sm); 
+                                               cursor: pointer; transition: all 0.2s; position: relative;">
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">${phase.name}</div>
+                                    <div style="font-size: 0.75rem; opacity: 0.8;">${phaseProgress}% complete</div>
+                                    ${phaseProgress === 100 ? '<i class="ph ph-check-circle" style="position: absolute; top: 4px; right: 4px; font-size: 0.8rem;"></i>' : ''}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- Current Phase Content -->
+                ${currentPhase ? Components.WorkflowPhase(currentPhase, workflowState) : '<div class="error">Phase not found</div>'}
+
+                <!-- Next Step Recommendation -->
+                ${nextStep ? `
+                    <div class="next-step-card glass-panel" style="margin-top: 2rem; padding: 1.5rem; border-left: 4px solid var(--accent-glow);">
+                        <h3 style="margin: 0 0 1rem 0; color: var(--accent-main);">
+                            <i class="ph ph-lightbulb"></i> Recommended Next Step
+                        </h3>
+                        <div style="margin-bottom: 1rem;">
+                            <h4 style="margin: 0 0 0.5rem 0;">${nextStep.step.title}</h4>
+                            <p style="margin: 0; color: var(--text-muted);">${nextStep.step.description}</p>
+                        </div>
+                        <button class="primary-btn" onclick="window.Mythos.setWorkflowPhase('${nextStep.phase.id}')">
+                            Start This Step <i class="ph ph-arrow-right"></i>
+                        </button>
+                    </div>
+                ` : `
+                    <div class="completion-card glass-panel" style="margin-top: 2rem; padding: 2rem; text-align: center; border: 2px solid var(--accent-main);">
+                        <i class="ph ph-trophy" style="font-size: 3rem; color: var(--accent-main); margin-bottom: 1rem;"></i>
+                        <h3 style="margin: 0 0 1rem 0; color: var(--accent-main);">Congratulations!</h3>
+                        <p style="margin: 0; color: var(--text-muted);">You've completed all steps in the ${template.name} workflow. Your story is ready for the world!</p>
+                    </div>
+                `}
+            </div>
+        `;
+    },
+
+    WorkflowPhase: (phase, workflowState) => {
+        const completedSteps = workflowState.completedSteps;
+        
+        return `
+            <div class="workflow-phase glass-panel" style="padding: 1.5rem;">
+                <div class="phase-header" style="margin-bottom: 2rem;">
+                    <h3 style="margin: 0 0 0.5rem 0; color: var(--text-main);">${phase.name}</h3>
+                    <p style="margin: 0; color: var(--text-muted);">${phase.description}</p>
+                </div>
+
+                <div class="steps-grid" style="display: grid; gap: 1.5rem;">
+                    ${phase.steps.map(step => {
+                        const stepKey = `${phase.id}.${step.id}`;
+                        const isCompleted = completedSteps.includes(stepKey);
+                        const guidance = window.GuidanceSystem.getGuidance(stepKey);
+                        const hasNote = workflowState.notes[stepKey];
+                        
+                        return `
+                            <div class="step-card" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.5rem; background: var(--bg-panel); position: relative;">
+                                <!-- Step Header -->
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                                    <div style="flex: 1;">
+                                        <h4 style="margin: 0 0 0.5rem 0; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+                                            <button class="step-checkbox ${isCompleted ? 'completed' : ''}" 
+                                                    onclick="window.Mythos.toggleWorkflowStep('${stepKey}')"
+                                                    style="width: 20px; height: 20px; border: 2px solid ${isCompleted ? 'var(--accent-main)' : 'var(--border-subtle)'}; 
+                                                           background: ${isCompleted ? 'var(--accent-main)' : 'transparent'}; border-radius: 4px; 
+                                                           cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;">
+                                                ${isCompleted ? '<i class="ph ph-check" style="color: white; font-size: 0.8rem;"></i>' : ''}
+                                            </button>
+                                            ${step.title}
+                                        </h4>
+                                        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">${step.description}</p>
+                                    </div>
+                                    <button class="icon-btn" onclick="window.Mythos.toggleStepGuidance('${stepKey}')" 
+                                            title="Show guidance" style="margin-left: 1rem;">
+                                        <i class="ph ph-question"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Step Guidance (Initially Hidden) -->
+                                <div id="guidance-${stepKey}" class="step-guidance" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
+                                    <div class="guidance-tabs" style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                                        <button class="guidance-tab active" onclick="window.Mythos.showGuidanceTab('${stepKey}', 'tips')" data-tab="tips">Tips</button>
+                                        <button class="guidance-tab" onclick="window.Mythos.showGuidanceTab('${stepKey}', 'prompts')" data-tab="prompts">Prompts</button>
+                                        <button class="guidance-tab" onclick="window.Mythos.showGuidanceTab('${stepKey}', 'exercises')" data-tab="exercises">Exercises</button>
+                                    </div>
+                                    
+                                    <div class="guidance-content">
+                                        <div class="guidance-panel active" data-panel="tips">
+                                            <ul style="margin: 0; padding-left: 1.5rem;">
+                                                ${guidance.tips.map(tip => `<li style="margin-bottom: 0.5rem; color: var(--text-muted);">${tip}</li>`).join('')}
+                                            </ul>
+                                        </div>
+                                        <div class="guidance-panel" data-panel="prompts" style="display: none;">
+                                            <ul style="margin: 0; padding-left: 1.5rem;">
+                                                ${guidance.prompts.map(prompt => `<li style="margin-bottom: 0.5rem; color: var(--text-muted);">${prompt}</li>`).join('')}
+                                            </ul>
+                                        </div>
+                                        <div class="guidance-panel" data-panel="exercises" style="display: none;">
+                                            <ul style="margin: 0; padding-left: 1.5rem;">
+                                                ${guidance.exercises.map(exercise => `<li style="margin-bottom: 0.5rem; color: var(--text-muted);">${exercise}</li>`).join('')}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Step Notes -->
+                                <div class="step-notes" style="margin-top: 1rem;">
+                                    <textarea placeholder="Add your notes for this step..." 
+                                              onchange="window.Mythos.updateStepNote('${stepKey}', this.value)"
+                                              style="width: 100%; min-height: 60px; padding: 0.75rem; border: 1px solid var(--border-subtle); 
+                                                     border-radius: var(--radius-sm); background: var(--bg-subtle); color: var(--text-main); 
+                                                     resize: vertical; font-family: inherit;">${hasNote || ''}</textarea>
+                                </div>
+
+                                <!-- Completion Badge -->
+                                ${isCompleted ? '<div class="completion-badge" style="position: absolute; top: 1rem; right: 1rem; background: var(--accent-main); color: white; padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600;">✓ Complete</div>' : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }
 };
