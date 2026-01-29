@@ -29,9 +29,23 @@ const defaultState = {
     timeline: [
         { id: 'evt-1', title: 'The Meteor Fall', date: 'Year 305', description: 'The event that started it all.' }
     ],
-    currentView: 'corkboard', // 'corkboard' | 'editor' | 'timeline' | 'characters' | 'settings'
+    currentView: 'corkboard', // 'corkboard' | 'editor' | 'timeline' | 'characters' | 'settings' | 'workflow'
     activeSceneId: null,
-    activeCharacterId: null
+    activeCharacterId: null,
+    // Workflow Agent State
+    workflow: {
+        selectedTemplate: 'twenty-step', // 'twenty-step' | 'novel-factory' | 'ten-step'
+        currentPhase: 'preparation',
+        completedSteps: [], // Array of step keys like 'preparation.identify-why'
+        userGoals: {
+            genre: '',
+            targetWordCount: 80000,
+            completionDate: null,
+            writingSchedule: 'daily' // 'daily' | 'weekly' | 'flexible'
+        },
+        notes: {}, // Step-specific notes keyed by step ID
+        isFirstTime: true // Show onboarding for new users
+    }
 };
 
 
@@ -221,6 +235,68 @@ class Store {
             this.state.activeSceneId = sceneId;
         }
         this.notify();
+    }
+
+    /** Workflow Agent Actions **/
+
+    setWorkflowTemplate(templateId) {
+        this.state.workflow.selectedTemplate = templateId;
+        this.state.workflow.currentPhase = 'preparation'; // Reset to first phase
+        this.state.workflow.completedSteps = []; // Reset progress
+        this.notify();
+    }
+
+    completeWorkflowStep(stepKey) {
+        if (!this.state.workflow.completedSteps.includes(stepKey)) {
+            this.state.workflow.completedSteps.push(stepKey);
+            this.notify();
+        }
+    }
+
+    uncompleteWorkflowStep(stepKey) {
+        this.state.workflow.completedSteps = this.state.workflow.completedSteps.filter(s => s !== stepKey);
+        this.notify();
+    }
+
+    setWorkflowPhase(phaseId) {
+        this.state.workflow.currentPhase = phaseId;
+        this.notify();
+    }
+
+    updateWorkflowGoals(goals) {
+        this.state.workflow.userGoals = { ...this.state.workflow.userGoals, ...goals };
+        this.notify();
+    }
+
+    addWorkflowNote(stepKey, note) {
+        this.state.workflow.notes[stepKey] = note;
+        this.notify();
+    }
+
+    removeWorkflowNote(stepKey) {
+        delete this.state.workflow.notes[stepKey];
+        this.notify();
+    }
+
+    setWorkflowFirstTime(isFirstTime) {
+        this.state.workflow.isFirstTime = isFirstTime;
+        this.notify();
+    }
+
+    getWorkflowProgress() {
+        if (!window.WorkflowTemplates) return 0;
+        return window.WorkflowTemplates.calculateProgress(
+            this.state.workflow.selectedTemplate,
+            this.state.workflow.completedSteps
+        );
+    }
+
+    getNextWorkflowStep() {
+        if (!window.WorkflowTemplates) return null;
+        return window.WorkflowTemplates.getNextStep(
+            this.state.workflow.selectedTemplate,
+            this.state.workflow.completedSteps
+        );
     }
 }
 
