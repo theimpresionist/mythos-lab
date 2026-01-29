@@ -249,5 +249,171 @@ window.MythosComponents = {
                 </div>
             </div>
         </div>
-    `
+    `,
+
+    // Experimentation Components
+    Experiments: (state) => {
+        const activeVariation = state.experiments.variations[state.experiments.activeVariationId];
+        const variations = Object.values(state.experiments.variations);
+        
+        return `
+            <div class="experiments-container">
+                <!-- Variation Selector -->
+                <div class="variation-selector glass-panel" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="ph ph-flask"></i>
+                            Active Experiment
+                        </h3>
+                        <button class="primary-btn" onclick="window.Mythos.showCreateVariationModal()">
+                            <i class="ph ph-plus"></i> New Experiment
+                        </button>
+                    </div>
+                    
+                    <div class="active-variation-info" style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                            <h4 style="margin: 0; color: var(--accent-main);">${activeVariation.name}</h4>
+                            <span class="variation-type-badge ${activeVariation.type}">${activeVariation.type}</span>
+                        </div>
+                        <p style="margin: 0.5rem 0; color: var(--text-muted); font-size: 0.9rem;">${activeVariation.description}</p>
+                        <div class="variation-metadata" style="display: flex; gap: 1rem; margin-top: 1rem; font-size: 0.85rem;">
+                            <span><strong>Perspective:</strong> ${activeVariation.metadata.perspective}</span>
+                            <span><strong>Voice:</strong> ${activeVariation.metadata.voice}</span>
+                            <span><strong>Structure:</strong> ${activeVariation.metadata.structure}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Variation List -->
+                <div class="variations-list">
+                    <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="ph ph-list"></i>
+                        All Experiments
+                    </h3>
+                    <div class="variations-grid">
+                        ${variations.map(variation => Components.VariationCard(variation, variation.id === activeVariation.id)).join('')}
+                    </div>
+                </div>
+
+                <!-- Experiment Tools -->
+                <div class="experiment-tools glass-panel" style="margin-top: 2rem;">
+                    <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="ph ph-wrench"></i>
+                        Experiment Tools
+                    </h3>
+                    <div class="tool-buttons" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="secondary-btn" onclick="window.Mythos.showStructureExperiment()">
+                            <i class="ph ph-tree-structure"></i> Structure Experiment
+                        </button>
+                        <button class="secondary-btn" onclick="window.Mythos.showPerspectiveExperiment()">
+                            <i class="ph ph-eye"></i> Perspective Experiment
+                        </button>
+                        <button class="secondary-btn" onclick="window.Mythos.showVoiceExperiment()">
+                            <i class="ph ph-microphone"></i> Voice Experiment
+                        </button>
+                        <button class="secondary-btn" onclick="window.Mythos.showComparisonTool()">
+                            <i class="ph ph-arrows-horizontal"></i> Compare Variations
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    },
+
+    VariationCard: (variation, isActive = false) => {
+        const date = new Date(variation.lastModified).toLocaleDateString();
+        const activeClass = isActive ? 'active' : '';
+        
+        return `
+            <div class="variation-card ${activeClass}" data-id="${variation.id}">
+                <div class="variation-header" style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                    <h4 style="margin: 0;">${variation.name}</h4>
+                    <span class="variation-type-badge ${variation.type}">${variation.type}</span>
+                </div>
+                <p style="margin: 0.5rem 0; color: var(--text-muted); font-size: 0.9rem;">${variation.description}</p>
+                <div class="variation-meta" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    <span><i class="ph ph-calendar"></i> ${date}</span>
+                </div>
+                <div class="variation-actions" style="display: flex; gap: 0.5rem;">
+                    ${!isActive ? `<button class="icon-btn" onclick="window.Mythos.switchToVariation('${variation.id}')" title="Switch to this variation">
+                        <i class="ph ph-arrow-right"></i>
+                    </button>` : ''}
+                    <button class="icon-btn" onclick="window.Mythos.editVariationMetadata('${variation.id}')" title="Edit metadata">
+                        <i class="ph ph-pencil"></i>
+                    </button>
+                    ${variation.id !== 'original' ? `<button class="icon-btn" onclick="window.Mythos.deleteVariation('${variation.id}')" title="Delete variation" style="color: #ef4444;">
+                        <i class="ph ph-trash"></i>
+                    </button>` : ''}
+                </div>
+            </div>
+        `;
+    },
+
+    CreateVariationModal: () => {
+        return `
+            <div class="modal-overlay" onclick="window.Mythos.hideModal()">
+                <div class="modal glass-panel" onclick="event.stopPropagation()">
+                    <div class="modal-header">
+                        <h3 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="ph ph-flask"></i>
+                            Create New Experiment
+                        </h3>
+                        <button class="icon-btn" onclick="window.Mythos.hideModal()">
+                            <i class="ph ph-x"></i>
+                        </button>
+                    </div>
+                    <div class="modal-content">
+                        <form onsubmit="window.Mythos.createVariationFromForm(event)">
+                            <div class="form-group">
+                                <label for="variation-name">Experiment Name</label>
+                                <input type="text" id="variation-name" placeholder="e.g., First Person Version" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="variation-description">Description</label>
+                                <textarea id="variation-description" placeholder="Describe what you're experimenting with..." rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="variation-type">Experiment Type</label>
+                                <select id="variation-type">
+                                    <option value="structure">Structure Experiment</option>
+                                    <option value="perspective">Perspective Experiment</option>
+                                    <option value="voice">Voice Experiment</option>
+                                    <option value="general">General Experiment</option>
+                                </select>
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" class="secondary-btn" onclick="window.Mythos.hideModal()">Cancel</button>
+                                <button type="submit" class="primary-btn">Create Experiment</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        `;
+    },
+
+    ComparisonView: (variations, comparisonData) => {
+        return `
+            <div class="comparison-container">
+                <div class="comparison-header" style="margin-bottom: 2rem;">
+                    <h3 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="ph ph-arrows-horizontal"></i>
+                        Variation Comparison
+                    </h3>
+                    <div class="comparison-controls" style="margin-top: 1rem;">
+                        <select id="comparison-variation-1" onchange="window.Mythos.updateComparison()">
+                            ${variations.map(v => `<option value="${v.id}">${v.name}</option>`).join('')}
+                        </select>
+                        <span style="margin: 0 1rem;">vs</span>
+                        <select id="comparison-variation-2" onchange="window.Mythos.updateComparison()">
+                            ${variations.map(v => `<option value="${v.id}">${v.name}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div class="comparison-content" id="comparison-content">
+                    <!-- Comparison content will be populated by JavaScript -->
+                </div>
+            </div>
+        `;
+    }
 };
